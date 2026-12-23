@@ -1,0 +1,55 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dnsentinel"
+version = "0.1.0"
+description = "DNS attack simulation and defense CLI - on-path DNS spoofing / ARP poisoning plus detection and mitigation, for authorized lab and pentest use."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Adam Bronshtein" }]
+keywords = ["dns", "security", "networking", "arp-spoofing", "dns-spoofing", "pentest", "cybersecurity"]
+dependencies = [
+    "scapy>=2.5",
+    "click>=8.1",
+    "rich>=13.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0", "pytest-cov>=4.0", "ruff>=0.5", "mypy>=1.8"]
+
+[project.scripts]
+dnsentinel = "dnsentinel.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+dnsentinel = ["py.typed"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+# E731 (lambda assignment) is intentional in the DoH resolver wiring.
+ignore = ["E731"]
+
+[tool.pytest.ini_options]
+addopts = "-q"
+testpaths = ["tests"]
+
+[tool.mypy]
+python_version = "3.10"
+ignore_missing_imports = true   # scapy ships no type stubs
+check_untyped_defs = true
+files = ["src/dnsentinel"]
+
+[[tool.mypy.overrides]]
+module = ["numpy.*", "scapy.*"]
+follow_imports = "skip"
+follow_imports_for_stubs = true
